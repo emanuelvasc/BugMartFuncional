@@ -7,20 +7,21 @@ function Sidebar() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    if (Math.random() > 0.5) {
-      logout();
-      navigate("/login");
-    } else {
-      alert("Erro ao fazer logout. Tente novamente.");
-    }
+    logout();
+    navigate("/login");
   };
+
+  // Atualizar contador do carrinho
+  const carrinhoCount = JSON.parse(
+    localStorage.getItem("carrinho") || "[]",
+  ).length;
 
   return (
     <div className="bg-blue-900 text-white w-64 min-h-screen fixed left-0 top-0 overflow-y-auto">
       <div className="p-4 text-center border-b border-gray-700">
         <h2 className="text-2xl font-bold">BugMart</h2>
         <p className="text-sm text-gray-400 mt-1">
-          Bem vindo, {user?.nome || "Usuário"}!
+          Bem vindo, {user?.name || "Usuário"}!
         </p>
       </div>
 
@@ -40,7 +41,7 @@ function Sidebar() {
           <span className="text-xl"></span>
           <span>Meu Carrinho</span>
           <span className="ml-auto bg-red-500 text-xs px-2 py-1 rounded-full">
-            {JSON.parse(localStorage.getItem("carrinho") || "[]").length}
+            {carrinhoCount}
           </span>
         </Link>
 
@@ -76,7 +77,6 @@ function Sidebar() {
           <span>Configurações</span>
         </Link>
 
-        {/* SOMENTE O LINK SOBRE NÓS FOI ADICIONADO AQUI */}
         <Link
           to="/sobre"
           className="flex items-center gap-3 py-3 px-4 hover:bg-gray-700 transition-colors"
@@ -96,7 +96,6 @@ function Sidebar() {
         </button>
       </nav>
 
-      {/* Problema: Banner quebrado */}
       <div className="absolute bottom-0 left-0 right-0 p-4 bg-gray-900 text-center text-xs">
         <p className="text-gray-500">Versão 2.0.0</p>
         <p className="text-gray-600 mt-1">© 2026 BugMart</p>

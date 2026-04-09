@@ -9,81 +9,82 @@ function Carrinho() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Problema: Delay e dados que somem
-    setTimeout(() => {
-      const stored = localStorage.getItem("carrinho");
-      if (stored) {
-        setCarrinho(JSON.parse(stored));
-      } else {
-        // Dados mockados
-        setCarrinho([
-          { id: 1, nome: "Produto A", preco: 99.9, quantidade: 2 },
-          { id: 2, nome: "Produto B", preco: 149.9, quantidade: 1 },
-          { id: 3, nome: undefined, preco: null, quantidade: 1 }, // Item inválido
-        ]);
-      }
-      setLoading(false);
-    }, 2000);
+    const stored = localStorage.getItem("carrinho");
+    if (stored) {
+      setCarrinho(JSON.parse(stored));
+    } else {
+      setCarrinho([]);
+    }
+    setLoading(false);
   }, []);
 
   const atualizarQuantidade = (id, quantidade) => {
-    // Problema: Não valida quantidade mínima
-    if (quantidade < 0) quantidade = 0;
+    if (quantidade < 1) {
+      removerItem(id);
+      return;
+    }
 
     const novoCarrinho = carrinho.map((item) =>
       item.id === id ? { ...item, quantidade: parseInt(quantidade) } : item,
     );
     setCarrinho(novoCarrinho);
-    // Problema: Não salva no localStorage
+    localStorage.setItem("carrinho", JSON.stringify(novoCarrinho));
   };
 
   const removerItem = (id) => {
-    // Problema: Confirmação que não pede confirmação
-    const novoCarrinho = carrinho.filter((item) => item.id !== id);
-    setCarrinho(novoCarrinho);
-    alert("Item removido!"); // Feedback sem contexto
+    if (window.confirm("Deseja remover este item do carrinho?")) {
+      const novoCarrinho = carrinho.filter((item) => item.id !== id);
+      setCarrinho(novoCarrinho);
+      localStorage.setItem("carrinho", JSON.stringify(novoCarrinho));
+    }
   };
 
   const aplicarCupom = () => {
-    // Problema: Cupom que funciona aleatoriamente
-    if (Math.random() < 0.5) {
+    if (cupom.toUpperCase() === "BUG10") {
       setDesconto(10);
       alert("Cupom aplicado! 10% de desconto");
+    } else if (cupom.toUpperCase() === "BUG20") {
+      setDesconto(20);
+      alert("Cupom aplicado! 20% de desconto");
     } else {
-      alert("Cupom inválido ou expirado"); // Mensagem vaga
+      alert("Cupom inválido");
       setDesconto(0);
     }
   };
 
   const calcularTotal = () => {
     const subtotal = carrinho.reduce((total, item) => {
-      const preco = typeof item.preco === "number" ? item.preco : 0;
-      return total + preco * (item.quantidade || 0);
+      return total + item.preco * item.quantidade;
     }, 0);
-
-    const total = subtotal - subtotal * (desconto / 100);
-    // Problema: Retorna undefined as vezes
-    return isNaN(total) ? 0 : total;
+    return subtotal - (subtotal * desconto) / 100;
   };
 
   const finalizarCompra = () => {
-    // Problema: Falha intermitente
-    if (Math.random() < 0.4) {
-      alert("Erro ao processar compra. Tente novamente.");
-      return;
-    }
-
     if (carrinho.length === 0) {
       alert("Carrinho vazio");
       return;
     }
 
-    // Problema: Loading falso
-    setTimeout(() => {
-      alert("Compra finalizada com sucesso!");
-      // Problema: Não limpa o carrinho
-      // Problema: Não redireciona
-    }, 3000);
+    // Salvar pedido
+    const pedidos = JSON.parse(localStorage.getItem("pedidos") || "[]");
+    const novoPedido = {
+      id: Date.now(),
+      data: new Date().toISOString().split("T")[0],
+      total: calcularTotal(),
+      status: "pending",
+      itens: carrinho.map((item) => item.nome),
+    };
+    pedidos.push(novoPedido);
+    localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+    // Limpar carrinho
+    localStorage.removeItem("carrinho");
+    setCarrinho([]);
+    setDesconto(0);
+    setCupom("");
+
+    alert("Compra finalizada com sucesso!");
+    navigate("/pedidos");
   };
 
   if (loading) {
@@ -123,25 +124,21 @@ function Carrinho() {
                 </tr>
               </thead>
               <tbody>
-                {carrinho.map((item, index) => {
-                  const preco = typeof item.preco === "number" ? item.preco : 0;
-                  const subtotal = preco * (item.quantidade || 0);
-
+                {carrinho.map((item) => {
+                  const subtotal = item.preco * item.quantidade;
                   return (
-                    <tr key={index} className="border-b">
-                      <td className="p-3">
-                        {item.nome || "Nome indisponível"}
-                      </td>
-                      <td className="p-3">R$ {preco.toFixed(2)}</td>
+                    <tr key={item.id} className="border-b">
+                      <td className="p-3">{item.nome}</td>
+                      <td className="p-3">R$ {item.preco.toFixed(2)}</td>
                       <td className="p-3">
                         <input
                           type="number"
-                          value={item.quantidade || 0}
+                          value={item.quantidade}
                           onChange={(e) =>
                             atualizarQuantidade(item.id, e.target.value)
                           }
                           className="w-20 p-1 border rounded text-center"
-                          min="0"
+                          min="1"
                         />
                       </td>
                       <td className="p-3">R$ {subtotal.toFixed(2)}</td>
@@ -160,7 +157,6 @@ function Carrinho() {
             </table>
           </div>
 
-          {/* Cupom de desconto */}
           <div className="mt-6 bg-white p-6 rounded shadow">
             <h3 className="font-bold mb-2">Cupom de Desconto</h3>
             <div className="flex gap-2">
@@ -168,7 +164,7 @@ function Carrinho() {
                 type="text"
                 value={cupom}
                 onChange={(e) => setCupom(e.target.value)}
-                placeholder="Digite seu cupom"
+                placeholder="Digite seu cupom (BUG10 ou BUG20)"
                 className="flex-1 p-2 border rounded"
               />
               <button
@@ -185,40 +181,20 @@ function Carrinho() {
             )}
           </div>
 
-          {/* Resumo do pedido */}
           <div className="mt-6 bg-white p-6 rounded shadow">
             <h3 className="font-bold mb-4">Resumo do Pedido</h3>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span>Subtotal:</span>
-                <span>
-                  R$ {(calcularTotal() / (1 - desconto / 100)).toFixed(2)}
-                </span>
-              </div>
-              {desconto > 0 && (
-                <div className="flex justify-between text-green-600">
-                  <span>Desconto ({desconto}%):</span>
-                  <span>
-                    - R$ {(calcularTotal() * (desconto / 100)).toFixed(2)}
-                  </span>
-                </div>
-              )}
-              <div className="flex justify-between font-bold text-lg border-t pt-2">
-                <span>Total:</span>
-                <span>R$ {calcularTotal().toFixed(2)}</span>
-              </div>
+            <div className="flex justify-between font-bold text-lg border-t pt-2">
+              <span>Total:</span>
+              <span>R$ {calcularTotal().toFixed(2)}</span>
             </div>
-
             <button
               onClick={finalizarCompra}
               className="w-full bg-green-500 text-white py-3 rounded mt-4 text-lg font-bold"
             >
               Finalizar Compra
             </button>
-
-            {/* Problema: Botão que não funciona */}
             <button
-              onClick={() => console.log("Continuar comprando")}
+              onClick={() => navigate("/produtos")}
               className="w-full bg-gray-300 text-gray-700 py-2 rounded mt-2"
             >
               Continuar Comprando

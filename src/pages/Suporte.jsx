@@ -5,7 +5,6 @@ function Suporte() {
     assunto: "",
     mensagem: "",
     prioridade: "media",
-    anexo: null,
   });
   const [enviando, setEnviando] = useState(false);
   const [mensagens, setMensagens] = useState([
@@ -13,29 +12,17 @@ function Suporte() {
       id: 1,
       usuario: "Suporte",
       mensagem: "Olá! Como podemos ajudar?",
-      data: "2026-01-15 10:00",
-      lida: true,
-    },
-    {
-      id: 2,
-      usuario: "Você",
-      mensagem: "Preciso de ajuda com meu pedido",
-      data: "2026-01-15 10:05",
+      data: new Date().toLocaleString(),
       lida: true,
     },
   ]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({
-      ...form,
-      [name]: value,
-    });
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const enviarMensagem = (e) => {
     e.preventDefault();
-
     if (!form.mensagem.trim()) {
       alert("Digite uma mensagem");
       return;
@@ -43,56 +30,35 @@ function Suporte() {
 
     setEnviando(true);
 
-    // Problema: Delay e falha intermitente
-    setTimeout(() => {
-      if (Math.random() < 0.3) {
-        alert("Erro ao enviar mensagem. Tente novamente.");
-        setEnviando(false);
-        return;
-      }
+    const novaMensagem = {
+      id: mensagens.length + 1,
+      usuario: "Você",
+      mensagem: form.mensagem,
+      data: new Date().toLocaleString(),
+      lida: true,
+    };
+    setMensagens([...mensagens, novaMensagem]);
+    setForm({ ...form, mensagem: "" });
 
-      const novaMensagem = {
-        id: mensagens.length + 1,
-        usuario: "Você",
-        mensagem: form.mensagem,
+    setTimeout(() => {
+      const resposta = {
+        id: mensagens.length + 2,
+        usuario: "Suporte",
+        mensagem: "Recebemos sua mensagem. Em breve retornaremos o contato.",
         data: new Date().toLocaleString(),
-        lida: true,
+        lida: false,
       };
-
-      setMensagens([...mensagens, novaMensagem]);
-      setForm({ ...form, mensagem: "" });
-
-      // Problema: Resposta automática que não responde
-      setTimeout(() => {
-        const resposta = {
-          id: mensagens.length + 2,
-          usuario: "Suporte",
-          mensagem: "Recebemos sua mensagem. Em breve retornaremos o contato.",
-          data: new Date().toLocaleString(),
-          lida: false,
-        };
-        setMensagens((prev) => [...prev, resposta]);
-      }, 5000);
-
+      setMensagens((prev) => [...prev, resposta]);
       setEnviando(false);
-    }, 3000);
-  };
-
-  const abrirChat = () => {
-    // Problema: Chat que não abre
-    alert("Chat ao vivo indisponível no momento");
-  };
-
-  const verificarStatus = () => {
-    // Problema: Status que não carrega
-    const loadingDiv = document.createElement("div");
-    loadingDiv.innerHTML = "Carregando...";
-    document.body.appendChild(loadingDiv);
-
-    setTimeout(() => {
-      loadingDiv.remove();
-      alert("Sistema operacional. Status: Online");
     }, 2000);
+  };
+
+  const enviarEmailContato = () => {
+    window.location.href = "mailto:contato@bugmart.com";
+  };
+
+  const abrirWhatsApp = () => {
+    window.open("https://wa.me/5532999999999", "_blank");
   };
 
   return (
@@ -106,7 +72,6 @@ function Suporte() {
             <h2 className="font-bold">Chat de Suporte</h2>
             <p className="text-sm text-gray-600">Converse com nossa equipe</p>
           </div>
-
           <div className="h-96 overflow-y-auto p-4">
             {mensagens.map((msg) => (
               <div
@@ -114,11 +79,7 @@ function Suporte() {
                 className={`mb-4 ${msg.usuario === "Você" ? "text-right" : "text-left"}`}
               >
                 <div
-                  className={`inline-block p-3 rounded-lg ${
-                    msg.usuario === "Você"
-                      ? "bg-blue-500 text-white"
-                      : "bg-gray-200 text-gray-800"
-                  }`}
+                  className={`inline-block p-3 rounded-lg ${msg.usuario === "Você" ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}
                 >
                   <p className="text-sm font-bold mb-1">{msg.usuario}</p>
                   <p>{msg.mensagem}</p>
@@ -127,7 +88,6 @@ function Suporte() {
               </div>
             ))}
           </div>
-
           <form onSubmit={enviarMensagem} className="border-t p-4">
             <div className="flex gap-2">
               <input
@@ -193,65 +153,68 @@ function Suporte() {
               </div>
             </div>
           </div>
-
-          <div className="bg-white p-6 rounded shadow">
-            <h3 className="font-bold mb-3">Abrir Chamado</h3>
-            <select
-              name="assunto"
-              value={form.assunto}
-              onChange={handleChange}
-              className="w-full p-2 border rounded mb-2"
-            >
-              <option value="">Selecione o assunto</option>
-              <option value="pedido">Problemas com pedido</option>
-              <option value="pagamento">Problemas com pagamento</option>
-              <option value="produto">Problemas com produto</option>
-              <option value="outro">Outros</option>
-            </select>
-            <select
-              name="prioridade"
-              value={form.prioridade}
-              onChange={handleChange}
-              className="w-full p-2 border rounded mb-2"
-            >
-              <option value="baixa">Baixa prioridade</option>
-              <option value="media">Média prioridade</option>
-              <option value="alta">Alta prioridade</option>
-            </select>
-            <button
-              onClick={() => alert("Funcionalidade em desenvolvimento")}
-              className="w-full bg-green-500 text-white py-2 rounded"
-            >
-              Abrir Chamado
-            </button>
-          </div>
-
-          {/* Botões que não funcionam */}
-          <button
-            onClick={abrirChat}
-            className="w-full bg-purple-500 text-white py-3 rounded font-bold"
-          >
-            💬 Chat ao vivo
-          </button>
-
-          <button
-            onClick={verificarStatus}
-            className="w-full bg-gray-500 text-white py-2 rounded text-sm"
-          >
-            Verificar Status do Sistema
-          </button>
         </div>
       </div>
 
-      {/* Problema: Avaliação do atendimento */}
-      <div className="mt-8 bg-yellow-50 p-4 rounded border border-yellow-200">
-        <p className="text-sm text-center text-gray-600">
-          Avalie nosso atendimento:
-          <button className="ml-2 text-yellow-500">★</button>
-          <button className="ml-1 text-yellow-500">★</button>
-          <button className="ml-1 text-yellow-500">★</button>
-          <button className="ml-1 text-gray-300">★</button>
-          <button className="ml-1 text-gray-300">★</button>
+      {/* 🟢 NOVA SEÇÃO - FALE CONOSCO */}
+      <div className="mt-8 bg-white rounded-lg shadow-lg p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <span className="text-3xl">📧</span>
+          <h2 className="text-2xl font-bold text-gray-800">Fale Conosco</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Informações de contato */}
+          <div>
+            <p className="text-gray-600 mb-2">
+              <strong>Email:</strong> contato@bugmart.com
+            </p>
+            <p className="text-gray-600 mb-2">
+              <strong>Telefone:</strong> (32) 4000-0000
+            </p>
+            <p className="text-gray-600 mb-2">
+              <strong>WhatsApp:</strong> (32) 9 9999-9999
+            </p>
+            <p className="text-gray-600">
+              <strong>Endereço:</strong> Rua Tiradentes, 404 - Muriaé, MG
+            </p>
+          </div>
+
+          {/* Botões de ação */}
+          <div>
+            <button
+              onClick={enviarEmailContato}
+              className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition-colors"
+            >
+              Enviar Mensagem
+            </button>
+            <button
+              onClick={abrirWhatsApp}
+              className="w-full bg-green-500 text-white py-2 rounded mt-2 hover:bg-green-600 transition-colors"
+            >
+              Falar no WhatsApp
+            </button>
+            <p className="text-xs text-gray-400 text-center mt-3">
+              *Atendimento de Segunda a Sexta, 9h às 18h
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Rodapé */}
+      <div className="mt-8 text-center text-gray-400 text-sm">
+        <p>🐛 © 2026 BugMart - Todos os direitos reservados</p>
+        <p className="mt-1">
+          <a href="#" className="hover:text-gray-600">
+            Termos de Uso
+          </a>{" "}
+          |{" "}
+          <a href="#" className="hover:text-gray-600">
+            Política de Privacidade
+          </a>
+        </p>
+        <p className="text-xs text-gray-400 mt-2">
+          BugMart - Qualidade e inovação para você!
         </p>
       </div>
     </div>

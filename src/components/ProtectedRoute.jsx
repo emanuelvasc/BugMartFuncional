@@ -1,23 +1,24 @@
+import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
-export default function ProtectedRoute({ children }) {
+function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
 
-  // ERRO: Loading inconsistente
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        Carregando...
+      <div className="flex justify-center items-center h-screen">
+        <div className="loading-spinner"></div>
+        <p className="ml-3">Verificando autenticação...</p>
       </div>
     );
   }
 
-  // ERRO: Rota protegida falhando às vezes
-  if (!user && Math.random() > 0.3) {
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  // ERRO: Permite acesso mesmo sem login em alguns casos
   return children;
 }
+
+export default ProtectedRoute;

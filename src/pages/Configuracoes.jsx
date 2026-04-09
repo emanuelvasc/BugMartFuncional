@@ -13,55 +13,49 @@ function Configuracoes() {
   const [mensagem, setMensagem] = useState("");
 
   useEffect(() => {
-    // Problema: Carregamento lento
-    setTimeout(() => {
-      const stored = localStorage.getItem("configuracoes");
-      if (stored) {
-        setConfig(JSON.parse(stored));
-      }
-    }, 2000);
+    const stored = localStorage.getItem("configuracoes");
+    if (stored) {
+      setConfig(JSON.parse(stored));
+    }
   }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setConfig({
-      ...config,
-      [name]: type === "checkbox" ? checked : value,
-    });
+    setConfig({ ...config, [name]: type === "checkbox" ? checked : value });
   };
 
   const salvarConfiguracoes = () => {
     setSalvando(true);
-
-    // Problema: Delay e não salva corretamente
-    setTimeout(() => {
-      localStorage.setItem("configuracoes", JSON.stringify(config));
-      setMensagem("Configurações salvas com sucesso!");
-      setSalvando(false);
-
-      // Problema: Mensagem some muito rápido
-      setTimeout(() => setMensagem(""), 2000);
-    }, 3000);
+    localStorage.setItem("configuracoes", JSON.stringify(config));
+    setMensagem("Configurações salvas com sucesso!");
+    setSalvando(false);
+    setTimeout(() => setMensagem(""), 3000);
   };
 
   const resetarPadrao = () => {
-    // Problema: Reset sem confirmação
-    const padrao = {
-      tema: "light",
-      notificacoes: true,
-      idioma: "pt-BR",
-      itensPorPagina: 10,
-      modoEscuroAutomatico: false,
-      emailNotificacoes: "",
-    };
-    setConfig(padrao);
-    localStorage.setItem("configuracoes", JSON.stringify(padrao));
-    alert("Configurações resetadas!");
+    if (
+      window.confirm("Deseja resetar todas as configurações para o padrão?")
+    ) {
+      const padrao = {
+        tema: "light",
+        notificacoes: true,
+        idioma: "pt-BR",
+        itensPorPagina: 10,
+        modoEscuroAutomatico: false,
+        emailNotificacoes: "",
+      };
+      setConfig(padrao);
+      localStorage.setItem("configuracoes", JSON.stringify(padrao));
+      alert("Configurações resetadas!");
+    }
   };
 
   const limparDados = () => {
-    // Problema: Ação perigosa com confirmação fraca
-    if (confirm("Tem certeza?")) {
+    if (
+      window.confirm(
+        "ATENÇÃO: Isso irá remover todos os dados do sistema. Tem certeza?",
+      )
+    ) {
       localStorage.clear();
       alert("Todos os dados foram removidos!");
       window.location.reload();
@@ -81,7 +75,6 @@ function Configuracoes() {
       <div className="bg-white rounded shadow">
         <div className="border-b p-6">
           <h2 className="text-xl font-bold mb-4">Aparência</h2>
-
           <div className="mb-4">
             <label className="block mb-2">Tema</label>
             <select
@@ -92,14 +85,8 @@ function Configuracoes() {
             >
               <option value="light">Claro</option>
               <option value="dark">Escuro</option>
-              <option value="auto">Automático</option>
             </select>
-            {/* Problema: Tema não muda realmente */}
-            <p className="text-xs text-gray-400 mt-1">
-              Alteração requer recarregar a página
-            </p>
           </div>
-
           <div className="mb-4">
             <label className="flex items-center">
               <input
@@ -116,7 +103,6 @@ function Configuracoes() {
 
         <div className="border-b p-6">
           <h2 className="text-xl font-bold mb-4">Notificações</h2>
-
           <div className="mb-4">
             <label className="flex items-center">
               <input
@@ -129,7 +115,6 @@ function Configuracoes() {
               Receber notificações do sistema
             </label>
           </div>
-
           <div className="mb-4">
             <label className="block mb-2">Email para notificações</label>
             <input
@@ -140,13 +125,11 @@ function Configuracoes() {
               placeholder="seu@email.com"
               className="w-full p-2 border rounded"
             />
-            {/* Problema: Validação de email fraca */}
           </div>
         </div>
 
         <div className="border-b p-6">
           <h2 className="text-xl font-bold mb-4">Preferências</h2>
-
           <div className="mb-4">
             <label className="block mb-2">Idioma</label>
             <select
@@ -157,11 +140,8 @@ function Configuracoes() {
             >
               <option value="pt-BR">Português (Brasil)</option>
               <option value="en-US">English (US)</option>
-              <option value="es">Español</option>
             </select>
-            {/* Problema: Não muda o idioma da interface */}
           </div>
-
           <div className="mb-4">
             <label className="block mb-2">Itens por página</label>
             <input
@@ -173,27 +153,23 @@ function Configuracoes() {
               max="100"
               className="w-full p-2 border rounded"
             />
-            {/* Problema: Aceita qualquer número */}
           </div>
         </div>
 
         <div className="p-6">
           <h2 className="text-xl font-bold mb-4 text-red-600">Área Perigosa</h2>
-
           <button
             onClick={limparDados}
             className="bg-red-500 text-white px-4 py-2 rounded mr-2"
           >
             Limpar Todos os Dados
           </button>
-
           <button
             onClick={resetarPadrao}
             className="bg-yellow-500 text-white px-4 py-2 rounded"
           >
             Resetar Padrões
           </button>
-
           <p className="text-xs text-gray-400 mt-2">
             Essas ações não podem ser desfeitas
           </p>
@@ -208,12 +184,6 @@ function Configuracoes() {
             {salvando ? "Salvando..." : "Salvar Configurações"}
           </button>
         </div>
-      </div>
-
-      {/* Problema: Mensagem de sistema */}
-      <div className="mt-4 text-center text-xs text-gray-400">
-        Versão do sistema: 2.0.1-beta
-        {/* Problema: Versão incorreta */}
       </div>
     </div>
   );
