@@ -157,10 +157,13 @@ function Produtos() {
         </div>
       )}
 
+      {/* Banner promocional */}
       <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-10 rounded-lg mb-8 text-center">
-        <h1 className="text-3xl font-bold">🔥 Ofertas Imperdíveis!</h1>
-        <p className="mt-2">Até 50% OFF na primeira compra</p>
-        <p className="text-sm mt-1 opacity-75">*Consulte condições</p>
+        <h1 className="text-3xl font-bold text-white">
+          🔥 Ofertas Imperdíveis!
+        </h1>
+        <p className="mt-2 text-white">Até 50% OFF na primeira compra</p>
+        <p className="text-sm mt-1 opacity-75 text-white">Consulte condições</p>
       </div>
 
       <div className="mb-8">

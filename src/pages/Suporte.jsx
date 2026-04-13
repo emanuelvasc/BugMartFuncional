@@ -203,7 +203,7 @@ function Suporte() {
 
       {/* Rodapé */}
       <div className="mt-8 text-center text-gray-400 text-sm">
-        <p>🐛 © 2026 BugMart - Todos os direitos reservados</p>
+        <p> © 2026 BugMart - Todos os direitos reservados</p>
         <p className="mt-1">
           <a href="#" className="hover:text-gray-600">
             Termos de Uso

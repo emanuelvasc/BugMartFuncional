@@ -5,7 +5,6 @@ function Configuracoes() {
     tema: "light",
     notificacoes: true,
     idioma: "pt-BR",
-    itensPorPagina: 10,
     modoEscuroAutomatico: false,
     emailNotificacoes: "",
   });
@@ -15,18 +14,63 @@ function Configuracoes() {
   useEffect(() => {
     const stored = localStorage.getItem("configuracoes");
     if (stored) {
-      setConfig(JSON.parse(stored));
+      const savedConfig = JSON.parse(stored);
+      setConfig(savedConfig);
+      aplicarTema(savedConfig.tema);
     }
   }, []);
 
+  const aplicarTema = (tema) => {
+    if (tema === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
+
+  const verificarModoEscuroAutomatico = () => {
+    if (config.modoEscuroAutomatico) {
+      const hora = new Date().getHours();
+      const isNoite = hora >= 18 || hora <= 6;
+      if (isNoite) {
+        aplicarTema("dark");
+      } else {
+        aplicarTema("light");
+      }
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setConfig({ ...config, [name]: type === "checkbox" ? checked : value });
+    const novoConfig = {
+      ...config,
+      [name]: type === "checkbox" ? checked : value,
+    };
+    setConfig(novoConfig);
+
+    if (name === "tema") {
+      aplicarTema(value);
+    }
+
+    if (name === "modoEscuroAutomatico") {
+      if (checked) {
+        verificarModoEscuroAutomatico();
+      } else {
+        aplicarTema(config.tema);
+      }
+    }
   };
 
   const salvarConfiguracoes = () => {
     setSalvando(true);
     localStorage.setItem("configuracoes", JSON.stringify(config));
+
+    if (config.modoEscuroAutomatico) {
+      verificarModoEscuroAutomatico();
+    } else {
+      aplicarTema(config.tema);
+    }
+
     setMensagem("Configurações salvas com sucesso!");
     setSalvando(false);
     setTimeout(() => setMensagem(""), 3000);
@@ -40,12 +84,12 @@ function Configuracoes() {
         tema: "light",
         notificacoes: true,
         idioma: "pt-BR",
-        itensPorPagina: 10,
         modoEscuroAutomatico: false,
         emailNotificacoes: "",
       };
       setConfig(padrao);
       localStorage.setItem("configuracoes", JSON.stringify(padrao));
+      aplicarTema("light");
       alert("Configurações resetadas!");
     }
   };
@@ -75,6 +119,7 @@ function Configuracoes() {
       <div className="bg-white rounded shadow">
         <div className="border-b p-6">
           <h2 className="text-xl font-bold mb-4">Aparência</h2>
+
           <div className="mb-4">
             <label className="block mb-2">Tema</label>
             <select
@@ -87,6 +132,7 @@ function Configuracoes() {
               <option value="dark">Escuro</option>
             </select>
           </div>
+
           <div className="mb-4">
             <label className="flex items-center">
               <input
@@ -96,13 +142,18 @@ function Configuracoes() {
                 onChange={handleChange}
                 className="mr-2"
               />
-              Modo escuro automático (baseado no horário)
+              Modo escuro automático (baseado no horário - 18h às 6h)
             </label>
+            <p className="text-xs text-gray-400 mt-1">
+              Quando ativado, o tema escuro será aplicado automaticamente à
+              noite
+            </p>
           </div>
         </div>
 
         <div className="border-b p-6">
           <h2 className="text-xl font-bold mb-4">Notificações</h2>
+
           <div className="mb-4">
             <label className="flex items-center">
               <input
@@ -115,6 +166,7 @@ function Configuracoes() {
               Receber notificações do sistema
             </label>
           </div>
+
           <div className="mb-4">
             <label className="block mb-2">Email para notificações</label>
             <input
@@ -130,6 +182,7 @@ function Configuracoes() {
 
         <div className="border-b p-6">
           <h2 className="text-xl font-bold mb-4">Preferências</h2>
+
           <div className="mb-4">
             <label className="block mb-2">Idioma</label>
             <select
@@ -142,31 +195,19 @@ function Configuracoes() {
               <option value="en-US">English (US)</option>
             </select>
           </div>
-          <div className="mb-4">
-            <label className="block mb-2">Itens por página</label>
-            <input
-              type="number"
-              name="itensPorPagina"
-              value={config.itensPorPagina}
-              onChange={handleChange}
-              min="1"
-              max="100"
-              className="w-full p-2 border rounded"
-            />
-          </div>
         </div>
 
         <div className="p-6">
           <h2 className="text-xl font-bold mb-4 text-red-600">Área Perigosa</h2>
           <button
             onClick={limparDados}
-            className="bg-red-500 text-white px-4 py-2 rounded mr-2"
+            className="bg-red-500 text-white px-4 py-2 rounded mr-2 hover:bg-red-600 transition"
           >
             Limpar Todos os Dados
           </button>
           <button
             onClick={resetarPadrao}
-            className="bg-yellow-500 text-white px-4 py-2 rounded"
+            className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition"
           >
             Resetar Padrões
           </button>
@@ -179,7 +220,7 @@ function Configuracoes() {
           <button
             onClick={salvarConfiguracoes}
             disabled={salvando}
-            className="bg-blue-500 text-white px-6 py-2 rounded disabled:opacity-50"
+            className="bg-blue-500 text-white px-6 py-2 rounded disabled:opacity-50 hover:bg-blue-600 transition"
           >
             {salvando ? "Salvando..." : "Salvar Configurações"}
           </button>

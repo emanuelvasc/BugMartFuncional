@@ -13,11 +13,9 @@
   .sidebar-mobile {
     position: fixed;
     left: -100%;
-    /* ERRO: transição quebrada */
     transition: none;
   }
 
-  /* ERRO: elementos sobrepostos */
   .card-grid {
     display: block;
     overflow-x: scroll;
@@ -28,4 +26,232 @@
 .container-principal {
   width: 120%;
   overflow-x: auto;
+}
+
+/* ======================================== */
+/* MODO CLARO (PADRÃO) - TUDO BRANCO E PRETO */
+/* ======================================== */
+
+/* Fundo do corpo no modo claro */
+body {
+  background-color: #f3f4f6;
+  color: #1f2937;
+}
+
+/* Quadros brancos no modo claro */
+.bg-white {
+  background-color: #ffffff !important;
+}
+
+.bg-gray-50 {
+  background-color: #f9fafb !important;
+}
+
+/* Textos pretos no modo claro */
+.text-gray-800,
+.text-gray-900,
+.text-gray-700,
+h1,
+h2,
+h3,
+h4,
+label,
+span,
+p {
+  color: #1f2937;
+}
+
+.text-gray-600,
+.text-gray-500,
+.text-gray-400 {
+  color: #6b7280;
+}
+
+/* Bordas cinza claras no modo claro */
+.border,
+.border-t,
+.border-b,
+.border-l,
+.border-r {
+  border-color: #e5e7eb;
+}
+
+/* Inputs no modo claro */
+input,
+select,
+textarea {
+  background-color: #ffffff;
+  border-color: #d1d5db;
+  color: #1f2937;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af;
+}
+
+/* ======================================== */
+/* MODO ESCURO - SÓ ATIVA COM A CLASSE .dark */
+/* ======================================== */
+
+.dark {
+  background-color: #1a1a2e;
+}
+
+.dark body {
+  background-color: #1a1a2e;
+  color: #f0f0f0;
+}
+
+/* Cores para o modo escuro */
+.dark .text-gray-800,
+.dark .text-gray-900,
+.dark .text-gray-700,
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark label,
+.dark p,
+.dark span {
+  color: #f0f0f0 !important;
+}
+
+.dark .text-gray-600,
+.dark .text-gray-500,
+.dark .text-gray-400 {
+  color: #c0c0d0 !important;
+}
+
+.dark .border,
+.dark .border-t,
+.dark .border-b,
+.dark .border-l,
+.dark .border-r {
+  border-color: #3a3a4a !important;
+}
+
+/* Cards e containers no modo escuro */
+.dark .bg-white {
+  background-color: #1e1e2e !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: #16162a !important;
+}
+
+.dark .bg-gray-100 {
+  background-color: #1a1a2e !important;
+}
+
+/* Inputs no modo escuro */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #2d2d3a !important;
+  border-color: #4a4a5a !important;
+  color: #e0e0e0 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #808090 !important;
+}
+
+.dark input:focus,
+.dark select:focus,
+.dark textarea:focus {
+  border-color: #3b82f6 !important;
+  outline: none !important;
+}
+
+/* Botões no modo escuro */
+.dark .bg-gray-200,
+.dark .bg-gray-300 {
+  background-color: #2d2d3a !important;
+  color: #f0f0f0 !important;
+}
+
+/* Tabelas no modo escuro */
+.dark table {
+  background-color: #1e1e2e;
+}
+
+.dark thead {
+  background-color: #16162a;
+}
+
+.dark th {
+  color: #f0f0f0;
+}
+
+.dark td {
+  border-color: #3a3a4a;
+  color: #c0c0d0;
+}
+
+/* Badges no modo escuro */
+.dark .bg-yellow-100 {
+  background-color: #4a3a00 !important;
+  color: #ffd700 !important;
+}
+
+.dark .bg-red-100 {
+  background-color: #4a1a1a !important;
+  color: #ff6b6b !important;
+}
+
+.dark .bg-green-100 {
+  background-color: #1a4a1a !important;
+  color: #6bff6b !important;
+}
+
+.dark .bg-blue-100 {
+  background-color: #1a2a4a !important;
+  color: #6b9fff !important;
+}
+
+/* Sombras no modo escuro */
+.dark .shadow,
+.dark .shadow-lg,
+.dark .shadow-xl {
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.3),
+    0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Scrollbar no modo escuro */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #3a3a4a;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4a4a5a;
+}
+
+/* FORÇAR textos do sidebar sempre brancos */
+.bg-blue-900,
+.bg-blue-900 *,
+.dark .bg-blue-900,
+.dark .bg-blue-900 * {
+  color: #ffffff !important;
+}
+
+/* Exceção para o botão Sair que deve ser vermelho */
+.bg-blue-900 .text-red-400 {
+  color: #f87171 !important;
+}
+
+.bg-blue-900 .text-red-400:hover {
+  color: #ffffff !important;
 }
