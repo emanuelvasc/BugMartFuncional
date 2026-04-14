@@ -1,15 +1,38 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
 
 function Header() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const [carrinhoCount, setCarrinhoCount] = useState(0);
 
-  // Pegar quantidade de itens no carrinho
-  const carrinhoCount = JSON.parse(
-    localStorage.getItem("carrinho") || "[]",
-  ).length;
+  // Função para atualizar contador do carrinho
+  const atualizarContador = () => {
+    const carrinho = JSON.parse(localStorage.getItem("carrinho") || "[]");
+    const totalItens = carrinho.reduce(
+      (total, item) => total + item.quantidade,
+      0,
+    );
+    setCarrinhoCount(totalItens);
+  };
+
+  useEffect(() => {
+    // Carregar contador inicial
+    atualizarContador();
+
+    // Escutar evento de atualização do carrinho
+    const handleCarrinhoAtualizado = () => {
+      atualizarContador();
+    };
+
+    window.addEventListener("carrinhoAtualizado", handleCarrinhoAtualizado);
+
+    return () => {
+      window.removeEventListener(
+        "carrinhoAtualizado",
+        handleCarrinhoAtualizado,
+      );
+    };
+  }, []);
 
   return (
     <div className="fixed top-0 right-0 z-50 flex items-center gap-3 p-4">

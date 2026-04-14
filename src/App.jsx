@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import Sidebar from "./components/sidebar";
-import Header from "./components/Header"; // 🔴 IMPORTAR O HEADER
+import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Produtos from "./pages/Produtos";
+import ProdutoDetalhes from "./pages/ProdutoDetalhes";
 import Perfil from "./pages/Perfil";
 import Carrinho from "./pages/Carrinho";
 import Pedidos from "./pages/Pedidos";
@@ -34,7 +35,7 @@ function AppContent() {
   return (
     <div className="flex">
       {!isLoginPage && <Sidebar />}
-      {!isLoginPage && <Header />} {/* 🔴 ADICIONAR O HEADER */}
+      {!isLoginPage && <Header />}
       <div className={`flex-1 ${!isLoginPage ? "ml-64" : ""}`}>
         <Routes>
           <Route path="/login" element={<Login />} />
@@ -51,6 +52,14 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <Produtos />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/produto/:id"
+            element={
+              <ProtectedRoute>
+                <ProdutoDetalhes />
               </ProtectedRoute>
             }
           />

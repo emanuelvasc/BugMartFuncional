@@ -133,7 +133,7 @@ function Sobre() {
             compra.
           </p>
           <p className="text-gray-400 text-sm">
-            *Fundada em 2020, a BugMart completa 6 anos de mercado em 2026
+            Fundada em 2020, a BugMart completa 6 anos de mercado em 2026
           </p>
         </div>
       </div>

@@ -96,25 +96,6 @@ function Produtos() {
     setProdutosFiltrados(produtos);
   };
 
-  const adicionarAoCarrinho = (produto) => {
-    if (produto.estoque === 0) {
-      alert("Produto sem estoque!");
-      return;
-    }
-
-    const carrinhoAtual = JSON.parse(localStorage.getItem("carrinho") || "[]");
-    carrinhoAtual.push({
-      id: produto.id,
-      nome: produto.nome,
-      preco: produto.preco,
-      quantidade: 1,
-    });
-    localStorage.setItem("carrinho", JSON.stringify(carrinhoAtual));
-
-    setMensagem(`${produto.nome} adicionado ao carrinho!`);
-    setTimeout(() => setMensagem(""), 3000);
-  };
-
   const formatarPreco = (preco) => {
     return `R$ ${preco.toFixed(2)}`;
   };
@@ -157,7 +138,6 @@ function Produtos() {
         </div>
       )}
 
-      {/* Banner promocional */}
       <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-10 rounded-lg mb-8 text-center">
         <h1 className="text-3xl font-bold text-white">
           🔥 Ofertas Imperdíveis!
@@ -220,7 +200,7 @@ function Produtos() {
           produtosFiltrados.map((produto) => (
             <div
               key={produto.id}
-              className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow"
+              className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer"
             >
               <img
                 src={produto.imagem}
@@ -260,18 +240,15 @@ function Produtos() {
                   )}
                 </div>
 
+                {/* Botão VER MAIS - substituindo o Adicionar ao Carrinho */}
                 <button
-                  onClick={() => adicionarAoCarrinho(produto)}
-                  disabled={produto.estoque === 0}
-                  className={`w-full py-2 rounded font-semibold transition-colors ${
-                    produto.estoque > 0
-                      ? "bg-blue-500 text-white hover:bg-blue-600"
-                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/produto/${produto.id}`);
+                  }}
+                  className="w-full py-2 rounded font-semibold transition-colors bg-blue-500 text-white hover:bg-blue-600"
                 >
-                  {produto.estoque > 0
-                    ? " Adicionar ao Carrinho"
-                    : " Indisponível"}
+                  Ver mais detalhes
                 </button>
               </div>
             </div>

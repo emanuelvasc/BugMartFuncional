@@ -8,34 +8,63 @@ function Carrinho() {
   const [desconto, setDesconto] = useState(0);
   const navigate = useNavigate();
 
+  // Lista de produtos com preços corretos
+  const produtosData = [
+    { id: 1, nome: "Samsung Galaxy S21", preco: 1299.9 },
+    { id: 2, nome: "Notebook Ultra", preco: 3499.9 },
+    { id: 3, nome: "Fone Bluetooth", preco: 199.9 },
+    { id: 4, nome: "Smartwatch Pro", preco: 599.9 },
+    { id: 5, nome: "iPad Mini", preco: 1119.9 },
+    { id: 6, nome: "PlayStation 5 Plus", preco: 4099.99 },
+  ];
+
+  // Função para buscar o preço correto do produto
+  const buscarPrecoProduto = (nomeProduto) => {
+    const produto = produtosData.find((p) => p.nome === nomeProduto);
+    return produto ? produto.preco : 0;
+  };
+
+  // Função para corrigir os preços do carrinho
+  const corrigirPrecosCarrinho = (itens) => {
+    return itens.map((item) => ({
+      ...item,
+      preco: item.preco > 0 ? item.preco : buscarPrecoProduto(item.nome),
+    }));
+  };
+
   useEffect(() => {
     const stored = localStorage.getItem("carrinho");
     if (stored) {
-      setCarrinho(JSON.parse(stored));
+      let itens = JSON.parse(stored);
+      // Corrigir preços que estão zerados
+      itens = corrigirPrecosCarrinho(itens);
+      setCarrinho(itens);
+      localStorage.setItem("carrinho", JSON.stringify(itens));
     } else {
       setCarrinho([]);
     }
     setLoading(false);
   }, []);
 
-  const atualizarQuantidade = (id, quantidade) => {
+  const atualizarQuantidade = (index, quantidade) => {
     if (quantidade < 1) {
-      removerItem(id);
+      removerItem(index);
       return;
     }
 
-    const novoCarrinho = carrinho.map((item) =>
-      item.id === id ? { ...item, quantidade: parseInt(quantidade) } : item,
-    );
+    const novoCarrinho = [...carrinho];
+    novoCarrinho[index].quantidade = parseInt(quantidade);
     setCarrinho(novoCarrinho);
     localStorage.setItem("carrinho", JSON.stringify(novoCarrinho));
+    window.dispatchEvent(new Event("carrinhoAtualizado"));
   };
 
-  const removerItem = (id) => {
+  const removerItem = (index) => {
     if (window.confirm("Deseja remover este item do carrinho?")) {
-      const novoCarrinho = carrinho.filter((item) => item.id !== id);
+      const novoCarrinho = carrinho.filter((_, i) => i !== index);
       setCarrinho(novoCarrinho);
       localStorage.setItem("carrinho", JSON.stringify(novoCarrinho));
+      window.dispatchEvent(new Event("carrinhoAtualizado"));
     }
   };
 
@@ -54,7 +83,8 @@ function Carrinho() {
 
   const calcularTotal = () => {
     const subtotal = carrinho.reduce((total, item) => {
-      return total + item.preco * item.quantidade;
+      const preco = item.preco > 0 ? item.preco : buscarPrecoProduto(item.nome);
+      return total + preco * item.quantidade;
     }, 0);
     return subtotal - (subtotal * desconto) / 100;
   };
@@ -65,24 +95,28 @@ function Carrinho() {
       return;
     }
 
-    // Salvar pedido
+    // Corrigir preços antes de finalizar
+    const carrinhoCorrigido = corrigirPrecosCarrinho(carrinho);
+    setCarrinho(carrinhoCorrigido);
+    localStorage.setItem("carrinho", JSON.stringify(carrinhoCorrigido));
+
     const pedidos = JSON.parse(localStorage.getItem("pedidos") || "[]");
     const novoPedido = {
       id: Date.now(),
       data: new Date().toISOString().split("T")[0],
       total: calcularTotal(),
       status: "pending",
-      itens: carrinho.map((item) => item.nome),
+      itens: carrinhoCorrigido.map((item) => item.nome),
     };
     pedidos.push(novoPedido);
     localStorage.setItem("pedidos", JSON.stringify(pedidos));
 
-    // Limpar carrinho
     localStorage.removeItem("carrinho");
     setCarrinho([]);
     setDesconto(0);
     setCupom("");
 
+    window.dispatchEvent(new Event("carrinhoAtualizado"));
     alert("Compra finalizada com sucesso!");
     navigate("/pedidos");
   };
@@ -124,18 +158,20 @@ function Carrinho() {
                 </tr>
               </thead>
               <tbody>
-                {carrinho.map((item) => {
-                  const subtotal = item.preco * item.quantidade;
+                {carrinho.map((item, index) => {
+                  const preco =
+                    item.preco > 0 ? item.preco : buscarPrecoProduto(item.nome);
+                  const subtotal = preco * item.quantidade;
                   return (
-                    <tr key={item.id} className="border-b">
-                      <td className="p-3">{item.nome}</td>
-                      <td className="p-3">R$ {item.preco.toFixed(2)}</td>
+                    <tr key={index} className="border-b">
+                      <td className="p-3">{item.nome || "Produto"}</td>
+                      <td className="p-3">R$ {preco.toFixed(2)}</td>
                       <td className="p-3">
                         <input
                           type="number"
                           value={item.quantidade}
                           onChange={(e) =>
-                            atualizarQuantidade(item.id, e.target.value)
+                            atualizarQuantidade(index, e.target.value)
                           }
                           className="w-20 p-1 border rounded text-center"
                           min="1"
@@ -144,7 +180,7 @@ function Carrinho() {
                       <td className="p-3">R$ {subtotal.toFixed(2)}</td>
                       <td className="p-3">
                         <button
-                          onClick={() => removerItem(item.id)}
+                          onClick={() => removerItem(index)}
                           className="bg-red-500 text-white px-2 py-1 rounded text-sm"
                         >
                           Remover

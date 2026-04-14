@@ -5,6 +5,33 @@ function Pedidos() {
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState("todos");
 
+  // Lista de produtos com preços (mesma do Produtos.jsx)
+  const produtosData = [
+    { id: 1, nome: "Samsung Galaxy S21", preco: 1299.9 },
+    { id: 2, nome: "Notebook Ultra", preco: 3499.9 },
+    { id: 3, nome: "Fone Bluetooth", preco: 199.9 },
+    { id: 4, nome: "Smartwatch Pro", preco: 599.9 },
+    { id: 5, nome: "iPad Mini", preco: 1119.9 },
+    { id: 6, nome: "PlayStation 5 Plus", preco: 4099.99 },
+  ];
+
+  // Função para buscar o preço do produto pelo nome (case insensitive)
+  const buscarPrecoProduto = (nomeProduto) => {
+    // Limpar nome para comparação (remover espaços extras)
+    const nomeLimpo = nomeProduto?.trim().toLowerCase();
+    const produto = produtosData.find(
+      (p) => p.nome.toLowerCase() === nomeLimpo,
+    );
+
+    if (produto) {
+      console.log(`Produto encontrado: ${nomeProduto} = R$ ${produto.preco}`);
+      return produto.preco;
+    } else {
+      console.log(`Produto NÃO encontrado: ${nomeProduto}`);
+      return 0;
+    }
+  };
+
   useEffect(() => {
     const stored = localStorage.getItem("pedidos");
     if (stored) {
@@ -57,16 +84,35 @@ function Pedidos() {
 
   const repetirPedido = (pedido) => {
     const carrinhoAtual = JSON.parse(localStorage.getItem("carrinho") || "[]");
-    pedido.itens.forEach((item) => {
-      carrinhoAtual.push({
-        id: Date.now(),
-        nome: item,
-        preco: 0,
-        quantidade: 1,
-      });
+
+    console.log("Itens do pedido:", pedido.itens);
+
+    pedido.itens.forEach((itemNome) => {
+      const precoProduto = buscarPrecoProduto(itemNome);
+
+      // Verificar se o item já existe no carrinho
+      const itemExistente = carrinhoAtual.find(
+        (item) => item.nome === itemNome,
+      );
+
+      if (itemExistente) {
+        itemExistente.quantidade += 1;
+      } else {
+        carrinhoAtual.push({
+          id: Date.now(),
+          nome: itemNome,
+          preco: precoProduto,
+          quantidade: 1,
+        });
+      }
     });
+
     localStorage.setItem("carrinho", JSON.stringify(carrinhoAtual));
-    alert("Itens adicionados ao carrinho!");
+
+    // Disparar evento para atualizar contador do carrinho
+    window.dispatchEvent(new Event("carrinhoAtualizado"));
+
+    alert(`${pedido.itens.length} item(ns) adicionado(s) ao carrinho!`);
   };
 
   if (loading) {
