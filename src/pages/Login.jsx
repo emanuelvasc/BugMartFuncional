@@ -209,6 +209,19 @@ export default function Login() {
               {loading ? "Processando..." : "Entrar com Google"}
             </button>
 
+            {/* 🔴 LINK PARA CRIAR CONTA ADICIONADO */}
+            <div className="mt-6 text-center">
+              <p className="text-sm text-gray-600">
+                Não tem uma conta?{" "}
+                <button
+                  onClick={() => navigate("/criar-conta")}
+                  className="text-blue-600 hover:text-blue-800 font-medium"
+                >
+                  Criar conta
+                </button>
+              </p>
+            </div>
+
             <div className="mt-4 text-center">
               <p className="text-xs text-gray-400">
                 Teste: admin@loja.com (qualquer senha)

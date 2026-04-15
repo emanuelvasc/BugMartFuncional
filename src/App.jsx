@@ -5,6 +5,7 @@ import Sidebar from "./components/sidebar";
 import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
+import CriarConta from "./pages/CriarConta";
 import Produtos from "./pages/Produtos";
 import ProdutoDetalhes from "./pages/ProdutoDetalhes";
 import Perfil from "./pages/Perfil";
@@ -18,6 +19,7 @@ function AppContent() {
   const [loading, setLoading] = useState(true);
   const location = useLocation();
   const isLoginPage = location.pathname === "/login";
+  const isCriarContaPage = location.pathname === "/criar-conta";
 
   useEffect(() => {
     setLoading(false);
@@ -34,11 +36,14 @@ function AppContent() {
 
   return (
     <div className="flex">
-      {!isLoginPage && <Sidebar />}
-      {!isLoginPage && <Header />}
-      <div className={`flex-1 ${!isLoginPage ? "ml-64" : ""}`}>
+      {!isLoginPage && !isCriarContaPage && <Sidebar />}
+      {!isLoginPage && !isCriarContaPage && <Header />}
+      <div
+        className={`flex-1 ${!isLoginPage && !isCriarContaPage ? "ml-64" : ""}`}
+      >
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/criar-conta" element={<CriarConta />} />
           <Route
             path="/"
             element={
